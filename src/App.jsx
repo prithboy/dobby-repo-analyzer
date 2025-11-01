@@ -7,19 +7,37 @@ export default function App() {
   const [error, setError] = useState(null);
 
   const analyze = async () => {
-    setLoading(true); setError(null); setResult(null);
-    try {
-      const res = await fetch('/api/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ repoUrl }),
-      });
-      const json = await res.json();
-      if (res.ok) setResult(json); else setError(json.error || 'Analysis failed');
-    } catch (e) {
-      setError('Failed to analyze repo');
-    } finally { setLoading(false); }
-  };
+  setLoading(true);
+  setError(null);
+  setResult(null);
+
+  if (!repoUrl) {
+    setError('Please enter a repo URL');
+    setLoading(false);
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ repoUrl }),
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      setResult(data.summary); // show only the summary
+    } else {
+      setError(data.error || 'Analysis failed');
+    }
+  } catch (e) {
+    console.error(e);
+    setError('Failed to analyze repo');
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-pink-200 flex items-center justify-center p-6">
